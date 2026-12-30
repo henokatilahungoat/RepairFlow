@@ -52,3 +52,41 @@ CREATE TABLE IF NOT EXISTS repair_tickets (
     FOREIGN KEY (primary_technician_id)
         REFERENCES technicians(technician_id)
 );
+
+CREATE TABLE IF NOT EXISTS repair_technicians (
+    ticket_id INTEGER NOT NULL,
+    technician_id INTEGER NOT NULL,
+    assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (ticket_id, technician_id),
+    FOREIGN KEY (ticket_id)
+        REFERENCES repair_tickets(ticket_id),
+    FOREIGN KEY (technician_id)
+        REFERENCES technicians(technician_id)
+);
+
+CREATE TABLE IF NOT EXISTS inventory (
+    part_id INTEGER PRIMARY KEY,
+    part_name TEXT NOT NULL,
+    sku TEXT NOT NULL UNIQUE,
+    manufacturer TEXT NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0
+        CHECK (quantity >= 0),
+    unit_cost_cents INTEGER NOT NULL
+        CHECK (unit_cost_cents >= 0),
+    reorder_level INTEGER NOT NULL DEFAULT 5
+        CHECK (reorder_level >= 0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS repair_parts (
+    ticket_id INTEGER NOT NULL,
+    part_id INTEGER NOT NULL,
+    quantity_used INTEGER NOT NULL DEFAULT 1
+        CHECK (quantity_used > 0),
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (ticket_id, part_id),
+    FOREIGN KEY (ticket_id)
+        REFERENCES repair_tickets(ticket_id),
+    FOREIGN KEY (part_id)
+        REFERENCES inventory(part_id)
+);
